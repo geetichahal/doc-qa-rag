@@ -2,7 +2,7 @@
 
 Ask questions about your PDF documents and get answers grounded in the document's text, with page-level citations.
 
-**🔗 Live demo:** _coming soon_
+**🔗 Live demo:** https://geetichahal-doc-qa-rag-app-fmr4cx.streamlit.app
 
 ## How it works
 
