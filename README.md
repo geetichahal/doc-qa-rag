@@ -7,6 +7,7 @@ Ask questions about your PDF documents and get answers grounded in the document'
 ## How it works
 
 1. **Load** – extract text from each PDF page, keeping page numbers ✅
+   - **Images & scanned pages (optional):** pages with embedded images or vector diagrams are rendered with `pypdfium2` and sent to Gemini vision, which writes a detailed description of each figure (caption, components, values, takeaway). Pages with no text layer are transcribed. These become searchable chunks labelled as figures, so questions like *"What does Figure 2 show?"* can be answered and cited.
 2. **Chunk** – split text into ~400-char overlapping chunks at sentence boundaries (size chosen by evaluation, see below) ✅
 3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
 4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
@@ -15,7 +16,7 @@ Ask questions about your PDF documents and get answers grounded in the document'
 
 ## Tech stack
 
-Python · Streamlit · Google Gemini API · pypdf · NumPy
+Python · Streamlit · Google Gemini API (text, embeddings, vision) · pypdf · pypdfium2 · NumPy
 
 No vector database: for document-sized collections, a single NumPy matrix multiplication is fast and keeps retrieval fully transparent.
 
@@ -56,10 +57,10 @@ Start the app:
 streamlit run app.py
 ```
 
-Test the PDF loader:
+Test the PDF loader (add `--visuals` to also read figures and scanned pages):
 
 ```bash
-python -m src.loader path/to/file.pdf
+python -m src.loader path/to/file.pdf --visuals
 ```
 
 Test the chunker:

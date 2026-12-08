@@ -29,6 +29,7 @@ class Chunk:
     source: str
     page_number: int
     text: str
+    kind: str = "text"  # "text", "scanned" or "figure" (see src/loader.py)
 
 
 def _find_cut(text: str, start: int, end: int) -> int:
@@ -75,13 +76,18 @@ def chunk_pages(pages: list[Page], chunk_size: int = 400, overlap: int = 80) -> 
     """Chunk every page, keeping source and page number on each chunk."""
     chunks = []
     for page in pages:
+        suffix = "" if page.kind == "text" else f"-{page.kind}"
         for i, text in enumerate(split_text(page.text, chunk_size, overlap), start=1):
+            if page.kind == "figure":
+                # Label every piece, so each chunk still says what it describes.
+                text = f"[Figure description, page {page.page_number}] {text}"
             chunks.append(
                 Chunk(
-                    chunk_id=f"{page.source}-p{page.page_number}-c{i}",
+                    chunk_id=f"{page.source}-p{page.page_number}{suffix}-c{i}",
                     source=page.source,
                     page_number=page.page_number,
                     text=text,
+                    kind=page.kind,
                 )
             )
     return chunks

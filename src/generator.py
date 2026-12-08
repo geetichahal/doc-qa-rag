@@ -23,6 +23,8 @@ SYSTEM_PROMPT = f"""You are a document question-answering assistant.
 Rules:
 - Answer using ONLY the numbered sources provided. Do not use outside knowledge.
 - After each claim, cite the source number(s) in square brackets, e.g. [1] or [2][3].
+- Some sources are descriptions of figures, charts or images in the document. Use them to
+  answer questions about what a figure or image shows, and say it comes from a figure.
 - If the sources do not contain the answer, reply exactly: "{NOT_FOUND}"
 - Be concise and factual. Do not invent details, numbers, or citations."""
 
@@ -36,8 +38,10 @@ class Answer:
 
 def build_prompt(question: str, results: list[SearchResult]) -> str:
     """Format retrieved chunks as numbered sources followed by the question."""
+    labels = {"figure": ", description of a figure/image", "scanned": ", transcribed from a scanned page"}
     blocks = [
-        f"[{i}] (source: {r.chunk.source}, page {r.chunk.page_number})\n{r.chunk.text}"
+        f"[{i}] (source: {r.chunk.source}, page {r.chunk.page_number}"
+        f"{labels.get(getattr(r.chunk, 'kind', 'text'), '')})\n{r.chunk.text}"
         for i, r in enumerate(results, start=1)
     ]
     return "Sources:\n\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}"

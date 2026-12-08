@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import requests
+from pypdf import PdfReader
 import streamlit as st
 
 from src.chunker import chunk_pages
@@ -43,7 +44,7 @@ GENERIC_QUESTIONS = [
     "Summarize the main points of this document",
     "What are the key conclusions?",
     "What methods or approaches are described?",
-    "What limitations are mentioned?",
+    "What do the figures or images in this document show?",
 ]
 
 # On Streamlit Cloud the key comes from st.secrets; locally it comes from .env.
@@ -122,20 +123,21 @@ for key, default in {
     st.session_state.setdefault(key, default)
 
 
-def files_key(files) -> str:
-    """A fingerprint of the uploaded files, so we only re-embed when they change."""
-    h = hashlib.sha256()
+def files_key(files, read_visuals: bool) -> str:
+    """A fingerprint of the uploaded files + settings, so we only re-index when they change."""
+    h = hashlib.sha256(str(read_visuals).encode())
     for f in files:
         h.update(f.name.encode())
         h.update(f.getvalue())
     return h.hexdigest()
 
 
-def read_pages(named_files: list[tuple[str, io.BytesIO]]) -> list:
+def read_pages(named_files: list[tuple[str, io.BytesIO]], read_visuals: bool = False,
+               on_progress=None) -> list:
     pages = []
     for name, f in named_files:
         try:
-            pages += load_pdf(f, source_name=name)
+            pages += load_pdf(f, source_name=name, read_visuals=read_visuals, on_progress=on_progress)
         except ValueError as e:  # e.g. scanned PDF with no text
             st.warning(str(e))
     if not pages:
@@ -144,13 +146,32 @@ def read_pages(named_files: list[tuple[str, io.BytesIO]]) -> list:
 
 
 def doc_info(names: list[str], pages: list, store: VectorStore) -> dict:
-    return {"files": len(names), "pages": len(pages), "chunks": len(store.chunks), "names": names}
+    return {
+        "files": len(names),
+        "pages": len({(p.source, p.page_number) for p in pages}),  # figure entries aren't extra pages
+        "chunks": len(store.chunks),
+        "figures": sum(p.kind == "figure" for p in pages),
+        "scanned": sum(p.kind == "scanned" for p in pages),
+        "names": names,
+    }
 
 
-def build_store(named_files: list[tuple[str, io.BytesIO]]) -> tuple[VectorStore, dict]:
-    pages = read_pages(named_files)
-    if len(pages) > MAX_PAGES:
-        raise ValueError(f"The uploaded files have {len(pages)} pages; this demo allows up to {MAX_PAGES}.")
+def count_pages(named_files) -> int:
+    total = 0
+    for _, f in named_files:
+        try:
+            total += len(PdfReader(io.BytesIO(f.getvalue())).pages)
+        except Exception:
+            pass  # unreadable files are reported later by load_pdf
+    return total
+
+
+def build_store(named_files, read_visuals: bool = False, on_progress=None) -> tuple[VectorStore, dict]:
+    # Check the page limit BEFORE any API calls, so big files don't use up quota.
+    n_pages = count_pages(named_files)
+    if n_pages > MAX_PAGES:
+        raise ValueError(f"The uploaded files have {n_pages} pages; this demo allows up to {MAX_PAGES}.")
+    pages = read_pages(named_files, read_visuals, on_progress)
     store = VectorStore.from_chunks(chunk_pages(pages))
     return store, doc_info([n for n, _ in named_files], pages, store)
 
@@ -184,6 +205,8 @@ def friendly_error(e: Exception) -> str:
                 f"or [run it locally]({GITHUB_URL}) with your own free API key.")
     if "429" in str(e):
         return "⏳ Too many requests right now. Please wait a minute and try again."
+    if isinstance(e, ValueError):  # our own checks (page limit, no text): already user-friendly
+        return str(e)
     return f"⚠️ Something went wrong: {e}"
 
 
@@ -205,6 +228,9 @@ def load_sample() -> bool:
     return True
 
 
+KIND_LABELS = {"figure": "🖼️ figure · ", "scanned": "📷 scanned page · "}
+
+
 def render_sources(sources: list[dict]) -> None:
     if not sources:
         return
@@ -215,7 +241,7 @@ def render_sources(sources: list[dict]) -> None:
                 f"""<div class="src">
   <div class="src-head">
     <span class="src-tag">[{s['n']}]</span>
-    <span class="src-meta">{html.escape(s['source'])} · page {s['page']} · similarity {s['score']:.2f}</span>
+    <span class="src-meta">{KIND_LABELS.get(s.get('kind', 'text'), '')}{html.escape(s['source'])} · page {s['page']} · similarity {s['score']:.2f}</span>
   </div>
   <div class="bar"><div style="width:{pct}%"></div></div>
   <div class="src-text">{html.escape(s['text'])}</div>
@@ -227,15 +253,26 @@ def render_sources(sources: list[dict]) -> None:
 # ---------------- Sidebar ----------------
 with st.sidebar:
     st.markdown("### 📄 Your documents")
+    read_visuals = st.toggle(
+        "🖼️ Read images & scanned pages", value=True,
+        help="Uses Gemini vision to describe figures, charts and diagrams, and to read scanned "
+             "pages that have no selectable text. Slower: about 4 seconds per page with images.",
+    )
     files = st.file_uploader(f"Upload PDFs (up to {MAX_PAGES} pages total)",
                              type="pdf", accept_multiple_files=True)
 
     if files:
-        key = files_key(files)
+        key = files_key(files, read_visuals)
         if key != st.session_state.indexed_key:
             with st.spinner("Reading and indexing your documents..."):
+                bar = st.empty()
+
+                def show_progress(done, total, message):
+                    bar.progress(done / total if total else 1.0, text=message)
+
                 try:
-                    store, info = build_store([(f.name, f) for f in files])
+                    store, info = build_store([(f.name, f) for f in files], read_visuals, show_progress)
+                    bar.empty()
                     st.session_state.update(store=store, doc_info=info, source="upload", indexed_key=key)
                     reset_chat()
                 except Exception as e:
@@ -258,6 +295,13 @@ with st.sidebar:
         c1.metric("Files", info["files"])
         c2.metric("Pages", info["pages"])
         c3.metric("Chunks", info["chunks"])
+        extras = []
+        if info.get("figures"):
+            extras.append(f"🖼️ {info['figures']} page(s) of figures described")
+        if info.get("scanned"):
+            extras.append(f"📷 {info['scanned']} scanned page(s) read")
+        for line in extras:
+            st.caption(line)
         for name in info["names"]:
             st.caption(f"• {name}")
 
@@ -279,6 +323,7 @@ st.markdown(
   <span class="badge">🔎 Retrieval-Augmented Generation</span>
   <span class="badge">✨ Google Gemini</span>
   <span class="badge">📌 Page-level citations</span>
+  <span class="badge">🖼️ Reads figures &amp; scanned pages</span>
   <span class="badge">🛡️ Says "I don't know" instead of guessing</span>
 </div>
 """,
@@ -345,6 +390,7 @@ if question:
                 sources = [
                     {"n": n, "source": ans.retrieved[n - 1].chunk.source,
                      "page": ans.retrieved[n - 1].chunk.page_number,
+                     "kind": getattr(ans.retrieved[n - 1].chunk, "kind", "text"),
                      "score": ans.retrieved[n - 1].score, "text": ans.retrieved[n - 1].chunk.text}
                     for n in numbers
                 ]

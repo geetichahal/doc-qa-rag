@@ -3,3 +3,5 @@ google-genai
 pypdf
 numpy
 python-dotenv
+pypdfium2
+pillow
