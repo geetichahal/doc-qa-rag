@@ -47,11 +47,31 @@ GENERIC_QUESTIONS = [
 ]
 
 # On Streamlit Cloud the key comes from st.secrets; locally it comes from .env.
-if "GEMINI_API_KEY" not in os.environ:
+def key_from_secrets() -> str | None:
+    """Find the key in Streamlit secrets, tolerating common formatting variations."""
     try:
-        os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
-    except (KeyError, FileNotFoundError):
-        pass
+        secrets = dict(st.secrets)
+    except Exception:  # no secrets configured at all
+        return None
+    for name in ("GEMINI_API_KEY", "gemini_api_key", "GOOGLE_API_KEY"):
+        if secrets.get(name):
+            return str(secrets[name]).strip()
+    for section in secrets.values():  # e.g. under a [gemini] section
+        if hasattr(section, "get"):  # Streamlit sections are dict-like, not plain dicts
+            for name in ("GEMINI_API_KEY", "api_key", "gemini_api_key"):
+                if section.get(name):
+                    return str(section[name]).strip()
+    return None
+
+
+if not os.environ.get("GEMINI_API_KEY") and (key := key_from_secrets()):
+    os.environ["GEMINI_API_KEY"] = key
+
+if not os.environ.get("GEMINI_API_KEY") and not Path(__file__).with_name(".env").exists():
+    st.error(
+        "**Gemini API key not found.** On Streamlit Cloud: open the app menu (⋮) → **Settings** → "
+        '**Secrets**, add the line `GEMINI_API_KEY = "your-key"`, click **Save**, then **Reboot app**.'
+    )
 
 # ---------------- Styling ----------------
 st.markdown(
