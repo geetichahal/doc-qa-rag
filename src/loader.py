@@ -4,6 +4,7 @@ We keep the page number with every piece of text so that, later, the
 assistant can cite *where* in the document an answer came from.
 """
 
+import os
 from dataclasses import dataclass
 from typing import BinaryIO
 
@@ -23,7 +24,7 @@ def load_pdf(file: str | BinaryIO, source_name: str | None = None) -> list[Page]
     Pages with no extractable text (e.g. scanned images) are skipped.
     """
     reader = PdfReader(file)
-    name = source_name or (file if isinstance(file, str) else "uploaded.pdf")
+    name = source_name or (os.path.basename(file) if isinstance(file, str) else "uploaded.pdf")
 
     pages = []
     for i, pdf_page in enumerate(reader.pages, start=1):
