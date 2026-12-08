@@ -11,7 +11,7 @@ Ask questions about your PDF documents and get answers grounded in the document'
 3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
 4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
 5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document ✅
-6. **UI** – Streamlit app for uploading PDFs and chatting
+6. **UI** – Streamlit chat app: upload multiple PDFs, ask questions, expand cited sources ✅
 
 ## Tech stack
 
@@ -26,6 +26,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # then add your Gemini API key
+```
+
+Start the app:
+
+```bash
+streamlit run app.py
 ```
 
 Test the PDF loader:
