@@ -12,11 +12,11 @@ Ask questions about your PDF documents and get answers grounded in the document'
 3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`)
 4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy)
 5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document
-6. **UI** – Streamlit chat app: upload PDFs or try a one-click sample paper, suggested questions, citation-numbered source cards
+6. **UI** – a document reader, not a chat: the PDF page is shown like a viewer, and clicking a citation under an answer jumps to that page with the **cited passage highlighted in yellow** (`src/highlight.py` locates the chunk's characters on the page with pdfium and draws over them)
 
 ## Tech stack
 
-Python · Streamlit · Google Gemini API (text, embeddings, vision) · pypdf · pypdfium2 · NumPy
+Python · Streamlit · Google Gemini API (text, embeddings, vision) · pypdf · pypdfium2 · Pillow · NumPy
 
 No vector database: for document-sized collections, a single NumPy matrix multiplication is fast and keeps retrieval fully transparent.
 
