@@ -33,7 +33,7 @@ st.set_page_config(page_title="DocQA · Read and ask", page_icon="📄", layout=
 # The free tier allows 1,000 embeddings per day; 10 pages is ~100 chunks.
 MAX_PAGES = 10
 MAX_QUESTIONS_PER_SESSION = 15
-GITHUB_URL = "https://github.com/geetichahal/doc-qa-rag"
+GITHUB_URL = "https://github.com/geetichahal/docqa"
 ASSETS = Path(__file__).resolve().parent / "assets"
 SAMPLE = {
     "name": "Attention Is All You Need.pdf",
