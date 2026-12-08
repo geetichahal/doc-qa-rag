@@ -7,6 +7,7 @@ even if they use different words ("salary" vs "pay").
 
 import os
 import time
+from collections import deque
 
 import numpy as np
 from dotenv import load_dotenv
@@ -16,8 +17,10 @@ from google.genai import errors, types
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768    # model supports up to 3072; 768 is ~4x smaller with little quality loss
 BATCH_SIZE = 50    # texts per API request (API max is 100; smaller batches retry more cheaply)
+EMBEDS_PER_MINUTE = 90  # free tier allows 100/min; stay a little under
 
 _client: genai.Client | None = None
+_recent: deque = deque()  # (time sent, number of texts) for the last 60 seconds
 
 
 def get_client() -> genai.Client:
@@ -56,6 +59,7 @@ def embed_texts(texts: list[str], task_type: str) -> np.ndarray:
     all_vectors = []
     for i in range(0, len(texts), BATCH_SIZE):
         batch = texts[i : i + BATCH_SIZE]
+        _wait_for_quota(len(batch))
         result = with_retry(
             lambda: client.models.embed_content(model=EMBED_MODEL, contents=batch, config=config)
         )
@@ -63,10 +67,35 @@ def embed_texts(texts: list[str], task_type: str) -> np.ndarray:
     return _normalize(np.array(all_vectors, dtype=np.float32))
 
 
+def _wait_for_quota(n_texts: int) -> None:
+    """Pace requests to stay under the free tier's per-minute embedding limit.
+
+    Hitting the limit and retrying doesn't work well: failed attempts seem to
+    count against the quota too. So we track how many texts were sent in the
+    last 60 seconds and pause *before* a batch that would go over the limit.
+    """
+    while True:
+        now = time.monotonic()
+        while _recent and now - _recent[0][0] > 60:
+            _recent.popleft()
+        used = sum(n for _, n in _recent)
+        if used + n_texts <= EMBEDS_PER_MINUTE:
+            _recent.append((now, n_texts))
+            return
+        time.sleep(60 - (now - _recent[0][0]) + 1)
+
+
+def is_daily_quota_error(e: Exception) -> bool:
+    """True if the free tier's per-day limit is used up (resets daily, not in seconds)."""
+    return "PerDay" in str(e) or "per day" in str(e).lower()
+
+
 def _is_temporary(e: Exception) -> bool:
     """Errors worth retrying: rate limits, server errors, and network timeouts."""
     if isinstance(e, errors.ClientError):
-        return e.code == 429  # rate limit; other 4xx (bad key, bad request) won't fix themselves
+        # Per-minute rate limits clear quickly; a daily quota won't, so don't wait on it.
+        # Other 4xx errors (bad key, bad request) won't fix themselves either.
+        return e.code == 429 and not is_daily_quota_error(e)
     if isinstance(e, errors.ServerError):
         return True           # 5xx: Google's side had a problem
     name = type(e).__name__

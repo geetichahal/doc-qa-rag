@@ -1,0 +1,9 @@
+{
+  "paper": "Attention Is All You Need (arXiv 1706.03762v7)",
+  "embed_model": "gemini-embedding-001",
+  "dim": 768,
+  "chunk_size": 400,
+  "overlap": 80,
+  "n_chunks": 139,
+  "chunk_text_sha256": "f0d6d0be757632de6750388063cee01390cd6dfc1d98c1d4e5388ccaa23253e6"
+}

@@ -11,7 +11,7 @@ Ask questions about your PDF documents and get answers grounded in the document'
 3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
 4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
 5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document ✅
-6. **UI** – Streamlit chat app: upload multiple PDFs, ask questions, expand cited sources ✅
+6. **UI** – Streamlit chat app: upload PDFs or try a one-click sample paper, suggested questions, citation-numbered source cards ✅
 
 ## Tech stack
 
@@ -102,5 +102,10 @@ A: I couldn't find the answer in the uploaded document(s).
    ```
 4. Deploy
 
-The public demo limits uploads to 20 pages and 15 questions per session, because it runs on a shared free-tier API key.
+The public demo runs on a shared free-tier API key, which allows **1,000 embeddings per day**. To make that last:
+
+- **The sample paper's embeddings are precomputed** (`assets/sample_vectors.npy`). Only the vectors are stored, not the paper's text: the app downloads the PDF from arXiv, re-chunks it, and reuses the vectors only if a SHA-256 hash of the chunk texts matches. Loading the sample costs zero API calls (0.4s instead of ~1 min).
+- **Embedding requests are paced** to stay under the per-minute limit instead of hitting it and retrying.
+- **Daily-limit errors are not retried** (they reset in hours, not seconds) and show a friendly message.
+- Uploads are limited to 10 pages and 15 questions per session.
 
