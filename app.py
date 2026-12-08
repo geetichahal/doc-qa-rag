@@ -285,7 +285,7 @@ with st.sidebar:
 
     if not files:
         st.caption("No PDF handy?")
-        if st.button("✨ Try a sample paper", use_container_width=True) and load_sample():
+        if st.button("✨ Try a sample paper", width="stretch") and load_sample():
             st.rerun()
 
     info = st.session_state.doc_info
@@ -309,7 +309,7 @@ with st.sidebar:
     with st.expander("⚙️ Settings"):
         top_k = st.slider("Chunks to retrieve", 1, 10, 4,
                           help="How many of the most similar chunks are sent to the model.")
-    if st.button("🗑️ Clear chat", use_container_width=True):
+    if st.button("🗑️ Clear chat", width="stretch"):
         reset_chat()
         st.rerun()
     st.caption(f"[View source on GitHub]({GITHUB_URL})")
@@ -343,7 +343,7 @@ if not st.session_state.store:
                      unsafe_allow_html=True)
     st.write("")
     _, mid, _ = st.columns([1, 1.2, 1])
-    if mid.button("✨ Try it with a sample paper", type="primary", use_container_width=True):
+    if mid.button("✨ Try it with a sample paper", type="primary", width="stretch"):
         if load_sample():
             st.rerun()
     st.markdown('<div class="footer">Sample: "Attention Is All You Need" (Vaswani et al., 2017)</div>',
@@ -368,7 +368,7 @@ if not st.session_state.messages:
     suggestions = SAMPLE["questions"] if st.session_state.source == "sample" else GENERIC_QUESTIONS
     cols = st.columns(2)
     for i, q in enumerate(suggestions):
-        if cols[i % 2].button(q, key=f"suggest_{i}", use_container_width=True):
+        if cols[i % 2].button(q, key=f"suggest_{i}", width="stretch"):
             st.session_state.pending = q
             st.rerun()
 
