@@ -6,13 +6,13 @@ Ask questions about your PDF documents and get answers grounded in the document'
 
 ## How it works
 
-1. **Load** – extract text from each PDF page, keeping page numbers ✅
+1. **Load** – extract text from each PDF page, keeping page numbers
    - **Images & scanned pages (optional):** pages with embedded images or vector diagrams are rendered with `pypdfium2` and sent to Gemini vision, which writes a detailed description of each figure (caption, components, values, takeaway). Pages with no text layer are transcribed. These become searchable chunks labelled as figures, so questions like *"What does Figure 2 show?"* can be answered and cited.
-2. **Chunk** – split text into ~400-char overlapping chunks at sentence boundaries (size chosen by evaluation, see below) ✅
-3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
-4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
-5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document ✅
-6. **UI** – Streamlit chat app: upload PDFs or try a one-click sample paper, suggested questions, citation-numbered source cards ✅
+2. **Chunk** – split text into ~400-char overlapping chunks at sentence boundaries (size chosen by evaluation, see below)
+3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`)
+4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy)
+5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document
+6. **UI** – Streamlit chat app: upload PDFs or try a one-click sample paper, suggested questions, citation-numbered source cards
 
 ## Tech stack
 
