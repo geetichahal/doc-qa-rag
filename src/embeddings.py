@@ -6,15 +6,16 @@ even if they use different words ("salary" vs "pay").
 """
 
 import os
+import time
 
 import numpy as np
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768    # model supports up to 3072; 768 is ~4x smaller with little quality loss
-BATCH_SIZE = 100   # max texts per API request
+BATCH_SIZE = 50    # texts per API request (API max is 100; smaller batches retry more cheaply)
 
 _client: genai.Client | None = None
 
@@ -27,7 +28,8 @@ def get_client() -> genai.Client:
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise RuntimeError("GEMINI_API_KEY is not set. Copy .env.example to .env and add your key.")
-        _client = genai.Client(api_key=api_key)
+        # Timeout (ms) so a request that never gets a reply fails and is retried instead of hanging.
+        _client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=60_000))
     return _client
 
 
@@ -50,16 +52,41 @@ def embed_texts(texts: list[str], task_type: str) -> np.ndarray:
     Using the matching pair gives better search results than one generic type.
     """
     client = get_client()
+    config = types.EmbedContentConfig(task_type=task_type, output_dimensionality=EMBED_DIM)
     all_vectors = []
     for i in range(0, len(texts), BATCH_SIZE):
         batch = texts[i : i + BATCH_SIZE]
-        result = client.models.embed_content(
-            model=EMBED_MODEL,
-            contents=batch,
-            config=types.EmbedContentConfig(task_type=task_type, output_dimensionality=EMBED_DIM),
+        result = with_retry(
+            lambda: client.models.embed_content(model=EMBED_MODEL, contents=batch, config=config)
         )
         all_vectors.extend(e.values for e in result.embeddings)
     return _normalize(np.array(all_vectors, dtype=np.float32))
+
+
+def _is_temporary(e: Exception) -> bool:
+    """Errors worth retrying: rate limits, server errors, and network timeouts."""
+    if isinstance(e, errors.ClientError):
+        return e.code == 429  # rate limit; other 4xx (bad key, bad request) won't fix themselves
+    if isinstance(e, errors.ServerError):
+        return True           # 5xx: Google's side had a problem
+    name = type(e).__name__
+    return isinstance(e, (TimeoutError, ConnectionError)) or "Timeout" in name or "Connect" in name
+
+
+def with_retry(call, retries: int = 5, wait_seconds: int = 30):
+    """Run `call`, retrying temporary API failures after a pause.
+
+    The free tier allows ~100 embedding requests per minute (each text in a
+    batch counts), so large documents can hit the limit.
+    """
+    for attempt in range(retries):
+        try:
+            return call()
+        except Exception as e:
+            if not _is_temporary(e) or attempt == retries - 1:
+                raise
+            print(f"Temporary Gemini error ({type(e).__name__}), retrying in {wait_seconds}s...")
+            time.sleep(wait_seconds)
 
 
 def embed_documents(texts: list[str]) -> np.ndarray:

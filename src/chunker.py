@@ -46,7 +46,7 @@ def _find_cut(text: str, start: int, end: int) -> int:
     return end  # no boundary found: hard cut
 
 
-def split_text(text: str, chunk_size: int = 800, overlap: int = 150) -> list[str]:
+def split_text(text: str, chunk_size: int = 400, overlap: int = 80) -> list[str]:
     """Split text into chunks of at most `chunk_size` characters,
     each starting `overlap` characters before the previous one ended."""
     if overlap >= chunk_size:
@@ -71,7 +71,7 @@ def split_text(text: str, chunk_size: int = 800, overlap: int = 150) -> list[str
     return chunks
 
 
-def chunk_pages(pages: list[Page], chunk_size: int = 800, overlap: int = 150) -> list[Chunk]:
+def chunk_pages(pages: list[Page], chunk_size: int = 400, overlap: int = 80) -> list[Chunk]:
     """Chunk every page, keeping source and page number on each chunk."""
     chunks = []
     for page in pages:

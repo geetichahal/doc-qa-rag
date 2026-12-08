@@ -1,0 +1,36 @@
+{
+  "document": {
+    "name": "Attention Is All You Need (Vaswani et al., 2017)",
+    "url": "https://arxiv.org/pdf/1706.03762v7",
+    "file": "data/attention.pdf"
+  },
+  "note": "expected_any: the answer is correct if it contains at least one of these (case-insensitive, whole word). expected_pages: pages where the answer appears in the PDF. answerable=false means the paper does not contain the answer, so the assistant should refuse.",
+  "questions": [
+    {"q": "How many identical layers does the encoder stack have?", "expected_any": ["6", "six"], "expected_pages": [3, 9], "answerable": true},
+    {"q": "What is the dimension d_model of the model's outputs?", "expected_any": ["512"], "expected_pages": [3, 5, 9], "answerable": true},
+    {"q": "How many attention heads does the base model use?", "expected_any": ["8", "eight"], "expected_pages": [5, 9], "answerable": true},
+    {"q": "Why are the dot products scaled by 1/sqrt(d_k)?", "expected_any": ["small gradients", "gradients", "grow large"], "expected_pages": [4], "answerable": true},
+    {"q": "Which optimizer was used for training?", "expected_any": ["Adam"], "expected_pages": [7], "answerable": true},
+    {"q": "How many warmup steps were used in the learning rate schedule?", "expected_any": ["4000", "4,000"], "expected_pages": [7], "answerable": true},
+    {"q": "What GPUs were the models trained on?", "expected_any": ["P100"], "expected_pages": [2, 7, 8], "answerable": true},
+    {"q": "How many sentence pairs are in the WMT 2014 English-German training dataset?", "expected_any": ["4.5 million"], "expected_pages": [7], "answerable": true},
+    {"q": "What BLEU score did the big Transformer achieve on English-to-German translation?", "expected_any": ["28.4"], "expected_pages": [1, 8], "answerable": true},
+    {"q": "What value of label smoothing was used?", "expected_any": ["0.1"], "expected_pages": [8], "answerable": true},
+    {"q": "What is the inner-layer dimensionality of the feed-forward network?", "expected_any": ["2048", "2,048"], "expected_pages": [5, 9], "answerable": true},
+    {"q": "Which activation function is used in the position-wise feed-forward network?", "expected_any": ["ReLU"], "expected_pages": [5], "answerable": true},
+    {"q": "What functions are used for the positional encodings?", "expected_any": ["sine", "sinusoid", "sinusoidal", "sin"], "expected_pages": [6], "answerable": true},
+    {"q": "Why did the authors choose sinusoidal positional encodings over learned ones?", "expected_any": ["extrapolate", "longer"], "expected_pages": [6], "answerable": true},
+    {"q": "What is the per-layer computational complexity of self-attention?", "expected_any": ["n2", "n^2", "n²", "n 2"], "expected_pages": [6], "answerable": true},
+    {"q": "What beam size was used during inference?", "expected_any": ["4", "four"], "expected_pages": [8], "answerable": true},
+    {"q": "How long were the base models trained?", "expected_any": ["12 hours", "twelve hours", "100,000", "100K"], "expected_pages": [7], "answerable": true},
+    {"q": "What was the size of the shared byte-pair encoding vocabulary for English-German?", "expected_any": ["37000", "37,000"], "expected_pages": [7], "answerable": true},
+    {"q": "Which dataset was used for the English constituency parsing experiments?", "expected_any": ["Penn Treebank", "Wall Street Journal", "WSJ"], "expected_pages": [9], "answerable": true},
+    {"q": "Who proposed scaled dot-product attention and multi-head attention?", "expected_any": ["Noam"], "expected_pages": [1], "answerable": true},
+
+    {"q": "How much memory did each P100 GPU have?", "answerable": false},
+    {"q": "What is the population of Delhi?", "answerable": false},
+    {"q": "What dataset was GPT-4 trained on?", "answerable": false},
+    {"q": "What accuracy does the Transformer get on ImageNet?", "answerable": false},
+    {"q": "How many parameters does BERT have?", "answerable": false}
+  ]
+}

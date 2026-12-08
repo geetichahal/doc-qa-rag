@@ -3,3 +3,4 @@ __pycache__/
 .env
 data/*.pdf
 .DS_Store
+data/eval_cache/

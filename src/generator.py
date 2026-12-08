@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from google.genai import types
 
-from src.embeddings import get_client
+from src.embeddings import get_client, with_retry
 from src.vector_store import SearchResult, VectorStore
 
 CHAT_MODEL = "gemini-3.5-flash-lite"
@@ -55,14 +55,14 @@ def answer_question(store: VectorStore, question: str, top_k: int = 4) -> Answer
         raise ValueError("Question is empty")
 
     results = store.search(question, top_k=top_k)
-    response = get_client().models.generate_content(
+    response = with_retry(lambda: get_client().models.generate_content(
         model=CHAT_MODEL,
         contents=build_prompt(question, results),
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
             temperature=0.1,  # low = more factual, less creative
         ),
-    )
+    ))
     text = (response.text or "").strip() or NOT_FOUND
     used = [results[n - 1] for n in cited_numbers(text, len(results))]
     return Answer(text=text, sources=used, retrieved=results)

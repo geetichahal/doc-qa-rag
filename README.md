@@ -7,7 +7,7 @@ Ask questions about your PDF documents and get answers grounded in the document'
 ## How it works
 
 1. **Load** – extract text from each PDF page, keeping page numbers ✅
-2. **Chunk** – split text into ~800-char overlapping chunks at sentence boundaries ✅
+2. **Chunk** – split text into ~400-char overlapping chunks at sentence boundaries (size chosen by evaluation, see below) ✅
 3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
 4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
 5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document ✅
@@ -18,6 +18,28 @@ Ask questions about your PDF documents and get answers grounded in the document'
 Python · Streamlit · Google Gemini API · pypdf · NumPy
 
 No vector database: for document-sized collections, a single NumPy matrix multiplication is fast and keeps retrieval fully transparent.
+
+## Evaluation
+
+I built a test set of **25 questions** on the paper [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) (15 pages): 20 with known answers and pages, plus 5 the paper cannot answer (e.g. "How many parameters does BERT have?"). Each chunk size was scored on:
+
+- **Retrieval hit rate** – a retrieved chunk came from a page containing the answer
+- **Answer accuracy** – the answer contains the expected fact
+- **Citation accuracy** – the answer cited a chunk from a correct page
+- **Refusal accuracy** – for unanswerable questions, the assistant said it couldn't find the answer instead of guessing
+
+| Chunk size (overlap) | Chunks | Retrieval | Answers | Citations | Refusals |
+|---|---|---|---|---|---|
+| **400 (80)** | 139 | **100%** | **100%** | **100%** | **100%** |
+| 800 (150) | 66 | 95% | 95% | 95% | 100% |
+| 1200 (250) | 47 | 95% | 95% | 90% | 100% |
+
+**Findings**
+- **Smaller chunks retrieved small facts better.** The only miss ("Who proposed scaled dot-product attention?") is answered in a page-1 footnote. In 800+ character chunks it is mixed with the author list and abstract, so its embedding no longer matches the question. The app now uses 400-character chunks.
+- **No hallucinations on unanswerable questions** at any chunk size: all 15 refusals were correct.
+- **Limitations:** 25 questions on one paper is a small test set, so the differences between configs rest on 1–2 questions. The questions are mostly single-fact lookups; questions that need several sections combined are not yet tested.
+
+Full results with every answer: [`eval/results.md`](eval/results.md) · Reproduce: `python -m eval.run_eval`
 
 ## Run locally
 

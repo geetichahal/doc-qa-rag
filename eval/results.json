@@ -1,0 +1,680 @@
+[
+  {
+    "retrieval_hit_rate": 100.0,
+    "answer_accuracy": 100.0,
+    "citation_accuracy": 100.0,
+    "refusal_accuracy": 100.0,
+    "rows": [
+      {
+        "q": "How many identical layers does the encoder stack have?",
+        "answerable": true,
+        "answer": "The encoder is composed of a stack of $N = 6$ identical layers [1][4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the dimension d_model of the model's outputs?",
+        "answerable": true,
+        "answer": "The dimension $d_{model}$ of the model's outputs is 512 [1][3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many attention heads does the base model use?",
+        "answerable": true,
+        "answer": "The model employs $h = 8$ parallel attention layers, or heads [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Why are the dot products scaled by 1/sqrt(d_k)?",
+        "answerable": true,
+        "answer": "The dot products are scaled because for large values of $d_k$, the dot products grow large in magnitude, which pushes the softmax function into regions with small gradients [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which optimizer was used for training?",
+        "answerable": true,
+        "answer": "The Adam optimizer was used for training [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many warmup steps were used in the learning rate schedule?",
+        "answerable": true,
+        "answer": "4000 warmup steps were used [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What GPUs were the models trained on?",
+        "answerable": true,
+        "answer": "The models were trained on NVIDIA P100 GPUs [1][4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many sentence pairs are in the WMT 2014 English-German training dataset?",
+        "answerable": true,
+        "answer": "The WMT 2014 English-German dataset consists of about 4.5 million sentence pairs [2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What BLEU score did the big Transformer achieve on English-to-German translation?",
+        "answerable": true,
+        "answer": "The big Transformer model achieved a BLEU score of 28.4 on the English-to-German translation task [2][3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What value of label smoothing was used?",
+        "answerable": true,
+        "answer": "A label smoothing value of $\\epsilon_{ls} = 0.1$ was used [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the inner-layer dimensionality of the feed-forward network?",
+        "answerable": true,
+        "answer": "The inner-layer dimensionality of the feed-forward network is $d_{ff} = 2048$ [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which activation function is used in the position-wise feed-forward network?",
+        "answerable": true,
+        "answer": "The position-wise feed-forward network uses a ReLU activation function [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What functions are used for the positional encodings?",
+        "answerable": true,
+        "answer": "Sine and cosine functions of different frequencies are used for the positional encodings [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Why did the authors choose sinusoidal positional encodings over learned ones?",
+        "answerable": true,
+        "answer": "The authors chose the sinusoidal version because:\n* They hypothesized it would allow the model to easily learn to attend by relative positions, as $PE_{pos+k}$ can be represented as a linear function of $PE_{pos}$ for any fixed offset $k$ [1].\n* It may allow the model to extrapolate to sequence lengths longer than those encountered during training [4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the per-layer computational complexity of self-attention?",
+        "answerable": true,
+        "answer": "The per-layer computational complexity of self-attention is $O(n^2 \\cdot d)$ [3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What beam size was used during inference?",
+        "answerable": true,
+        "answer": "Based on the provided documents, a beam size of 4 was used during inference [1]. For the WSJ only and semi-supervised settings, a beam size of 21 was used [2][3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How long were the base models trained?",
+        "answerable": true,
+        "answer": "The base models were trained for a total of 100,000 steps, or 12 hours [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What was the size of the shared byte-pair encoding vocabulary for English-German?",
+        "answerable": true,
+        "answer": "The shared source-target vocabulary for the English-German dataset, which was encoded using byte-pair encoding, consisted of about 37,000 tokens [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which dataset was used for the English constituency parsing experiments?",
+        "answerable": true,
+        "answer": "Based on the provided sources, the English constituency parsing experiments used Section 23 of the WSJ (Penn Treebank) for results [1][2], and about 40K training sentences from the WSJ (as well as a semi-supervised setting using a larger corpus with approximately 17M sentences) [3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Who proposed scaled dot-product attention and multi-head attention?",
+        "answerable": true,
+        "answer": "Noam proposed scaled dot-product attention and multi-head attention [2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How much memory did each P100 GPU have?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What is the population of Delhi?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What dataset was GPT-4 trained on?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What accuracy does the Transformer get on ImageNet?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "How many parameters does BERT have?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      }
+    ],
+    "chunk_size": 400,
+    "overlap": 80,
+    "n_chunks": 139
+  },
+  {
+    "retrieval_hit_rate": 95.0,
+    "answer_accuracy": 95.0,
+    "citation_accuracy": 95.0,
+    "refusal_accuracy": 100.0,
+    "rows": [
+      {
+        "q": "How many identical layers does the encoder stack have?",
+        "answerable": true,
+        "answer": "The encoder is composed of a stack of $N = 6$ identical layers [2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the dimension d_model of the model's outputs?",
+        "answerable": true,
+        "answer": "The dimensionality of the model's output (dmodel) is 512 [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many attention heads does the base model use?",
+        "answerable": true,
+        "answer": "The base model employs $h = 8$ parallel attention layers, or heads [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Why are the dot products scaled by 1/sqrt(d_k)?",
+        "answerable": true,
+        "answer": "The dot products are scaled by $\\frac{1}{\\sqrt{d_k}}$ because for large values of $d_k$, the dot products grow large in magnitude, which pushes the softmax function into regions with extremely small gradients [1]. Scaling counteracts this effect [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which optimizer was used for training?",
+        "answerable": true,
+        "answer": "The Adam optimizer was used for training [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many warmup steps were used in the learning rate schedule?",
+        "answerable": true,
+        "answer": "4,000 warmup steps were used in the learning rate schedule [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What GPUs were the models trained on?",
+        "answerable": true,
+        "answer": "Based on the provided documents, the models were trained on NVIDIA P100 GPUs [1][3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many sentence pairs are in the WMT 2014 English-German training dataset?",
+        "answerable": true,
+        "answer": "The WMT 2014 English-German dataset consists of about 4.5 million sentence pairs [3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What BLEU score did the big Transformer achieve on English-to-German translation?",
+        "answerable": true,
+        "answer": "The big Transformer model achieved a BLEU score of 28.4 on the English-to-German translation task [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What value of label smoothing was used?",
+        "answerable": true,
+        "answer": "A label smoothing value of $\\epsilon_{ls} = 0.1$ was used during training [1][3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the inner-layer dimensionality of the feed-forward network?",
+        "answerable": true,
+        "answer": "The inner-layer dimensionality of the feed-forward network is $d_{ff} = 2048$ [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which activation function is used in the position-wise feed-forward network?",
+        "answerable": true,
+        "answer": "The position-wise feed-forward network uses a ReLU activation function [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What functions are used for the positional encodings?",
+        "answerable": true,
+        "answer": "The positional encodings use sine and cosine functions of different frequencies [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Why did the authors choose sinusoidal positional encodings over learned ones?",
+        "answerable": true,
+        "answer": "The authors chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the per-layer computational complexity of self-attention?",
+        "answerable": true,
+        "answer": "The per-layer computational complexity of self-attention is $O(n^2 \\cdot d)$, where $n$ is the sequence length and $d$ is the representation dimension [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What beam size was used during inference?",
+        "answerable": true,
+        "answer": "During inference, a beam size of 4 was used [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How long were the base models trained?",
+        "answerable": true,
+        "answer": "The base models were trained for a total of 100,000 steps, or 12 hours [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What was the size of the shared byte-pair encoding vocabulary for English-German?",
+        "answerable": true,
+        "answer": "The shared byte-pair encoding vocabulary for English-German was about 37,000 tokens [3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which dataset was used for the English constituency parsing experiments?",
+        "answerable": true,
+        "answer": "The English constituency parsing experiments were performed on the Wall Street Journal (WSJ) portion of the Penn Treebank, as well as the larger high-confidence and BerkleyParser corpora in the semi-supervised setting [1][4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Who proposed scaled dot-product attention and multi-head attention?",
+        "answerable": true,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "retrieval_hit": false,
+        "correct": false,
+        "citation_ok": false
+      },
+      {
+        "q": "How much memory did each P100 GPU have?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What is the population of Delhi?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What dataset was GPT-4 trained on?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What accuracy does the Transformer get on ImageNet?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "How many parameters does BERT have?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      }
+    ],
+    "chunk_size": 800,
+    "overlap": 150,
+    "n_chunks": 66
+  },
+  {
+    "retrieval_hit_rate": 95.0,
+    "answer_accuracy": 95.0,
+    "citation_accuracy": 90.0,
+    "refusal_accuracy": 100.0,
+    "rows": [
+      {
+        "q": "How many identical layers does the encoder stack have?",
+        "answerable": true,
+        "answer": "The encoder stack is composed of a stack of $N = 6$ identical layers [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the dimension d_model of the model's outputs?",
+        "answerable": true,
+        "answer": "The dimension $d_{model}$ of the model's outputs is 512 [1][4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many attention heads does the base model use?",
+        "answerable": true,
+        "answer": "The model employs $h = 8$ parallel attention layers, or heads [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Why are the dot products scaled by 1/sqrt(d_k)?",
+        "answerable": true,
+        "answer": "The dot products are scaled by $1/\\sqrt{d_k}$ to counteract the effect of large dot products for large values of $d_k$, which push the softmax function into regions with extremely small gradients [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which optimizer was used for training?",
+        "answerable": true,
+        "answer": "The Adam optimizer was used for training [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many warmup steps were used in the learning rate schedule?",
+        "answerable": true,
+        "answer": "Based on the provided documents, 4,000 warmup steps were used (`warmup_steps = 4000`) [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What GPUs were the models trained on?",
+        "answerable": true,
+        "answer": "The models were trained on NVIDIA P100 GPUs [3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How many sentence pairs are in the WMT 2014 English-German training dataset?",
+        "answerable": true,
+        "answer": "The WMT 2014 English-German dataset consists of about 4.5 million sentence pairs [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What BLEU score did the big Transformer achieve on English-to-German translation?",
+        "answerable": true,
+        "answer": "The big Transformer achieved a BLEU score of 28.4 on the English-to-German translation task [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What value of label smoothing was used?",
+        "answerable": true,
+        "answer": "The value of label smoothing used during training was $\\epsilon_{ls} = 0.1$.",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": false
+      },
+      {
+        "q": "What is the inner-layer dimensionality of the feed-forward network?",
+        "answerable": true,
+        "answer": "The inner-layer dimensionality of the feed-forward network is $d_{ff} = 2048$ [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which activation function is used in the position-wise feed-forward network?",
+        "answerable": true,
+        "answer": "The position-wise feed-forward network uses a ReLU activation function [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What functions are used for the positional encodings?",
+        "answerable": true,
+        "answer": "Sine and cosine functions of different frequencies are used for the positional encodings [1][2].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Why did the authors choose sinusoidal positional encodings over learned ones?",
+        "answerable": true,
+        "answer": "The authors chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What is the per-layer computational complexity of self-attention?",
+        "answerable": true,
+        "answer": "The per-layer computational complexity of self-attention is $O(n^2 \\cdot d)$ [3].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What beam size was used during inference?",
+        "answerable": true,
+        "answer": "During inference, a beam size of 4 was used [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "How long were the base models trained?",
+        "answerable": true,
+        "answer": "The base models were trained for 100,000 steps, which took a total of 12 hours [2][4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "What was the size of the shared byte-pair encoding vocabulary for English-German?",
+        "answerable": true,
+        "answer": "The shared byte-pair encoding vocabulary for English-German consisted of about 37,000 tokens [1][4].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Which dataset was used for the English constituency parsing experiments?",
+        "answerable": true,
+        "answer": "The English constituency parsing experiments were performed on the Wall Street Journal (WSJ) portion of the Penn Treebank, as well as in a semi-supervised setting using the larger high-confidence and BerkleyParser corpora [1].",
+        "refused": false,
+        "retrieval_hit": true,
+        "correct": true,
+        "citation_ok": true
+      },
+      {
+        "q": "Who proposed scaled dot-product attention and multi-head attention?",
+        "answerable": true,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "retrieval_hit": false,
+        "correct": false,
+        "citation_ok": false
+      },
+      {
+        "q": "How much memory did each P100 GPU have?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What is the population of Delhi?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What dataset was GPT-4 trained on?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "What accuracy does the Transformer get on ImageNet?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      },
+      {
+        "q": "How many parameters does BERT have?",
+        "answerable": false,
+        "answer": "I couldn't find the answer in the uploaded document(s).",
+        "refused": true,
+        "correct": true
+      }
+    ],
+    "chunk_size": 1200,
+    "overlap": 250,
+    "n_chunks": 47
+  }
+]
