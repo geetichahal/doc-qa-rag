@@ -10,7 +10,7 @@ Ask questions about your PDF documents and get answers grounded in the document'
 2. **Chunk** – split text into ~800-char overlapping chunks at sentence boundaries ✅
 3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
 4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
-5. **Generate** – Gemini answers using only the retrieved chunks, citing pages
+5. **Generate** – Gemini answers using only the retrieved chunks, citing sources like [1], and says so when the answer is not in the document ✅
 6. **UI** – Streamlit app for uploading PDFs and chatting
 
 ## Tech stack
@@ -44,4 +44,22 @@ Test search (needs your API key in `.env`):
 
 ```bash
 python -m src.vector_store path/to/file.pdf "your question"
+```
+
+Ask questions (needs your API key in `.env`):
+
+```bash
+python -m src.generator path/to/file.pdf "question 1" "question 2"
+```
+
+### Example
+
+```
+Q: How does the SQL assistant keep the database safe?
+A: ...by validating generated queries and restricting database execution
+   to approved read-only operations [1].
+   source: resume.pdf, page 1 (score 0.62)
+
+Q: Who won the 2022 FIFA World Cup?
+A: I couldn't find the answer in the uploaded document(s).
 ```
