@@ -15,6 +15,10 @@ from src.vector_store import VectorStore
 
 st.set_page_config(page_title="Document Q&A", page_icon="📄", layout="wide")
 
+# Limits for the public demo, which runs on a free-tier API key shared by all visitors.
+MAX_PAGES = 20
+MAX_QUESTIONS_PER_SESSION = 15
+
 # On Streamlit Cloud the key comes from st.secrets; locally it comes from .env.
 if "GEMINI_API_KEY" not in os.environ:
     try:
@@ -38,15 +42,17 @@ def files_key(files) -> str:
 
 
 def build_store(files) -> VectorStore:
-    chunks = []
+    pages = []
     for f in files:
         try:
-            chunks += chunk_pages(load_pdf(f, source_name=f.name))
+            pages += load_pdf(f, source_name=f.name)
         except ValueError as e:  # e.g. scanned PDF with no text
             st.warning(str(e))
-    if not chunks:
+    if not pages:
         raise ValueError("None of the uploaded files contained readable text.")
-    return VectorStore.from_chunks(chunks)
+    if len(pages) > MAX_PAGES:
+        raise ValueError(f"The uploaded files have {len(pages)} pages; this demo allows up to {MAX_PAGES}.")
+    return VectorStore.from_chunks(chunk_pages(pages))
 
 
 def show_sources(sources) -> None:
@@ -61,7 +67,8 @@ def show_sources(sources) -> None:
 # ---------------- Sidebar: upload & settings ----------------
 with st.sidebar:
     st.header("📄 Documents")
-    files = st.file_uploader("Upload PDF files", type="pdf", accept_multiple_files=True)
+    files = st.file_uploader(f"Upload PDF files (up to {MAX_PAGES} pages total)",
+                             type="pdf", accept_multiple_files=True)
 
     if files:
         key = files_key(files)
@@ -100,6 +107,12 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         show_sources(msg.get("sources"))
+
+asked = sum(m["role"] == "user" for m in st.session_state.messages)
+if asked >= MAX_QUESTIONS_PER_SESSION:
+    st.warning(f"This demo allows {MAX_QUESTIONS_PER_SESSION} questions per session. "
+               "Clone the repo to run it with your own API key.")
+    st.stop()
 
 if question := st.chat_input("Ask a question about your documents"):
     st.session_state.messages.append({"role": "user", "content": question})

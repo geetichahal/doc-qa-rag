@@ -2,7 +2,7 @@
 
 Ask questions about your PDF documents and get answers grounded in the document's text, with page-level citations.
 
-> 🚧 Work in progress — being built step by step.
+**🔗 Live demo:** _coming soon_
 
 ## How it works
 
@@ -91,3 +91,16 @@ A: ...by validating generated queries and restricting database execution
 Q: Who won the 2022 FIFA World Cup?
 A: I couldn't find the answer in the uploaded document(s).
 ```
+
+## Deploy (Streamlit Community Cloud)
+
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub → **Create app** → **Deploy a public app from GitHub**
+2. Repository: this repo · Branch: `main` · Main file: `app.py`
+3. **Advanced settings** → Python 3.12 → Secrets:
+   ```toml
+   GEMINI_API_KEY = "your-key-here"
+   ```
+4. Deploy
+
+The public demo limits uploads to 20 pages and 15 questions per session, because it runs on a shared free-tier API key.
+
