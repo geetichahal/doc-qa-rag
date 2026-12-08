@@ -8,14 +8,16 @@ Ask questions about your PDF documents and get answers grounded in the document'
 
 1. **Load** – extract text from each PDF page, keeping page numbers ✅
 2. **Chunk** – split text into ~800-char overlapping chunks at sentence boundaries ✅
-3. **Embed** – convert chunks into vectors using Gemini embeddings
-4. **Retrieve** – find the chunks most similar to the question (cosine similarity)
+3. **Embed** – convert chunks into 768-dim vectors using Gemini embeddings (`gemini-embedding-001`) ✅
+4. **Retrieve** – find the chunks most similar to the question (cosine similarity in NumPy) ✅
 5. **Generate** – Gemini answers using only the retrieved chunks, citing pages
 6. **UI** – Streamlit app for uploading PDFs and chatting
 
 ## Tech stack
 
 Python · Streamlit · Google Gemini API · pypdf · NumPy
+
+No vector database: for document-sized collections, a single NumPy matrix multiplication is fast and keeps retrieval fully transparent.
 
 ## Run locally
 
@@ -36,4 +38,10 @@ Test the chunker:
 
 ```bash
 python -m src.chunker path/to/file.pdf
+```
+
+Test search (needs your API key in `.env`):
+
+```bash
+python -m src.vector_store path/to/file.pdf "your question"
 ```
